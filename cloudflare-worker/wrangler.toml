@@ -1,0 +1,36 @@
+name = "cw-slack-quicklink"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat_v2"]
+
+# Set via CLOUDFLARE_ACCOUNT_ID env var at deploy time (Netier account)
+# account_id = "bc2f3eb3ecf787fce7176373fc131060"
+
+# Public configuration (non-secret)
+[vars]
+CW_BASE_URL = "https://na.myconnectwise.net/v4_6_release/connectwise.aspx?routeTo=ServiceFV&recid="
+CW_API_URL = "https://na.myconnectwise.net/v4_6_release/apis/3.0"
+CW_COMPANY_ID = ""  # Set to your CW company identifier at deploy time
+ALLOWED_TEAM_IDS = ""  # Comma-separated Slack team IDs, empty = allow all
+VERSION = "1.0.0"
+
+# KV binding — ID filled in after `wrangler kv namespace create CW_TICKET_CACHE`
+[[kv_namespaces]]
+binding = "CW_TICKET_CACHE"
+id = "__REPLACE_ME__"
+
+# Secrets (set via `wrangler secret put <NAME>`):
+#   SLACK_SIGNING_SECRET
+#   SLACK_SIGNING_SECRET_OLD  (optional, for rotation)
+#   CW_PUBLIC_KEY             (optional — enables enrichment)
+#   CW_PRIVATE_KEY            (optional — enables enrichment)
+
+# Custom route (uncomment and set after binding a worker route in CF dashboard)
+# [[routes]]
+# pattern = "cw.netier.team/*"
+# custom_domain = true
+
+# Observability
+[observability]
+enabled = true
+head_sampling_rate = 1.0

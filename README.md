@@ -10,6 +10,19 @@ When CW API credentials are configured, the response includes the ticket summary
 
 ---
 
+## Deployment options
+
+Two deployments are supported:
+
+| Deployment | Path | Best for |
+|---|---|---|
+| **Flask + Docker** | root of this repo | Self-hosted containers, on-prem, full control |
+| **Cloudflare Worker** | [`cloudflare-worker/`](cloudflare-worker/) | Zero infrastructure, global edge, free tier |
+
+The Worker version is a TypeScript rewrite with additional features: multi-ticket support, Slack Block Kit cards, KV-backed caching, and deferred response handling. Both versions share the same Slack request verification logic and CW API contract. Pick whichever fits your ops model — see each version's README for setup.
+
+---
+
 ## How it works
 
 Slack slash commands make an HTTP POST to a URL you control. When someone types `/cw 1234567`, Slack sends a form-encoded request to your server containing the command text. The server validates the input, builds the ConnectWise URL, and returns a JSON response telling Slack what to post.

@@ -5,3 +5,7 @@ dist/
 .env
 .env.*
 *.log
+
+# Local environment-specific wrangler configs (not for upstream)
+wrangler.*.toml
+!wrangler.toml

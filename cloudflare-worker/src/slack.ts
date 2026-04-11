@@ -114,7 +114,7 @@ function statusEmoji(status: string): string {
  */
 export function buildPlainResponse(tickets: string[], baseUrl: string): SlackResponse {
   const links = tickets.map((num) => {
-    const url = `${baseUrl.replace(/\/$/, "")}/${num}`;
+    const url = `${baseUrl}${num}`;
     return `<${url}|#${num}>`;
   });
 
@@ -146,7 +146,7 @@ export function buildBlockKitResponse(
 
   for (const result of results) {
     const { number, info } = result;
-    const linkUrl = info?.url ?? `${baseUrl.replace(/\/$/, "")}/${number}`;
+    const linkUrl = info?.url ?? `${baseUrl}${number}`;
 
     if (!info) {
       // Fallback block for a ticket we couldn't enrich

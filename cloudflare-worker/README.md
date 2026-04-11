@@ -74,15 +74,24 @@ npx wrangler deploy
 
 Your worker is now live at `https://cw-slack-quicklink.<your-subdomain>.workers.dev`.
 
-### 6. Point Slack at the worker
+### 6. Create the Slack app
 
-In your Slack app config, set the slash command Request URL to:
+The fastest way is to use the included manifest:
+
+1. Go to https://api.slack.com/apps/new
+2. Choose **"From an app manifest"**
+3. Select your workspace
+4. Paste the contents of [`slack-app-manifest.json`](slack-app-manifest.json)
+5. **Edit the slash command URL** before submitting to match your deployed worker (default is `https://cw.netier.team/slack/cw`)
+6. Click **Create**, then **Install to Workspace**
+7. In **Basic Information**, copy the **Signing Secret**
+8. Run `npx wrangler secret put SLACK_SIGNING_SECRET` and paste it
+
+Alternatively, create the app manually and point the `/cw` slash command at:
 
 ```
-https://cw-slack-quicklink.<your-subdomain>.workers.dev/slack/cw
+https://<your-worker-domain>/slack/cw
 ```
-
-Or bind a custom domain via a Worker Route in the CF dashboard and use that instead.
 
 ## Local development
 
@@ -126,6 +135,7 @@ curl -X POST http://localhost:8787/slack/cw \
 | `CW_BASE_URL` | Yes | Ticket URL prefix (everything before the ticket number) |
 | `CW_API_URL` | No | CW Manage REST API base URL (enables enrichment) |
 | `CW_COMPANY_ID` | No | CW company identifier (enables enrichment) |
+| `CW_CLIENT_ID` | No | CW integration client GUID — **required for Cloud/SaaS CW** (falls back to `CW_COMPANY_ID` for on-prem) |
 | `ALLOWED_TEAM_IDS` | No | Comma-separated Slack team IDs — empty/unset allows all |
 | `VERSION` | No | Shown on `/version` and `/health` endpoints |
 

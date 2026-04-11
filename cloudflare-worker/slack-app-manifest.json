@@ -1,0 +1,35 @@
+{
+  "display_information": {
+    "name": "CW Quick Link",
+    "description": "Turn ConnectWise ticket numbers into rich Slack links with status, company, and assignee.",
+    "background_color": "#1f2937",
+    "long_description": "Type /cw followed by one or more ConnectWise ticket numbers to get clickable Block Kit cards showing the ticket summary, status, company, priority, and assigned technician. Supports multiple tickets in one command (up to 10), flexible formats like #1234 or CW1234, and falls back to plain links when CW API credentials are unavailable."
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "CW Quick Link",
+      "always_online": false
+    },
+    "slash_commands": [
+      {
+        "command": "/cw",
+        "url": "https://cw.netier.team/slack/cw",
+        "description": "Look up ConnectWise ticket(s)",
+        "usage_hint": "<ticket_number> [ticket_number …]",
+        "should_escape": false
+      }
+    ]
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "commands"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

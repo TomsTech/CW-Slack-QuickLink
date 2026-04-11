@@ -11,6 +11,7 @@ compatibility_flags = ["nodejs_compat_v2"]
 CW_BASE_URL = "https://na.myconnectwise.net/v4_6_release/connectwise.aspx?routeTo=ServiceFV&recid="
 CW_API_URL = "https://na.myconnectwise.net/v4_6_release/apis/3.0"
 CW_COMPANY_ID = ""  # Set to your CW company identifier at deploy time
+CW_CLIENT_ID = ""  # CW integration client GUID (required for Cloud/SaaS CW instances)
 ALLOWED_TEAM_IDS = ""  # Comma-separated Slack team IDs, empty = allow all
 VERSION = "1.0.0"
 

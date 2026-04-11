@@ -21,7 +21,9 @@ function cwAuthHeader(env: Env): string | null {
 }
 
 function ticketUrl(env: Env, ticketNumber: string): string {
-  return `${env.CW_BASE_URL.replace(/\/$/, "")}/${ticketNumber}`;
+  // CW_BASE_URL is expected to be a complete prefix ending in `=` or `/`.
+  // Don't add a separator — just concatenate.
+  return `${env.CW_BASE_URL}${ticketNumber}`;
 }
 
 /**
@@ -46,7 +48,7 @@ async function fetchTicketFromCW(
       method: "GET",
       headers: {
         Authorization: authHeader,
-        clientId: env.CW_COMPANY_ID ?? "",
+        clientId: env.CW_CLIENT_ID ?? env.CW_COMPANY_ID ?? "",
         Accept: "application/json",
       },
       signal: controller.signal,
@@ -154,7 +156,7 @@ export async function cwApiReachable(env: Env): Promise<boolean> {
       method: "GET",
       headers: {
         Authorization: authHeader,
-        clientId: env.CW_COMPANY_ID ?? "",
+        clientId: env.CW_CLIENT_ID ?? env.CW_COMPANY_ID ?? "",
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(3000),

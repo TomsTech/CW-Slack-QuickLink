@@ -13,6 +13,7 @@ export interface Env {
   CW_BASE_URL: string;
   CW_API_URL?: string;
   CW_COMPANY_ID?: string;
+  CW_CLIENT_ID?: string; // CW integration client GUID (required for Cloud instances)
   ALLOWED_TEAM_IDS?: string; // comma-separated
   VERSION?: string;
 

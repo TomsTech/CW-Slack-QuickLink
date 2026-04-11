@@ -15,10 +15,13 @@ export interface Env {
   CW_COMPANY_ID?: string;
   CW_CLIENT_ID?: string; // CW integration client GUID (required for Cloud instances)
   ALLOWED_TEAM_IDS?: string; // comma-separated
+  SLACK_IP_ALLOWLIST?: string; // comma-separated CIDRs, empty disables check
+  WARM_CACHE_COUNT?: string; // how many recent tickets to warm per cron tick
   VERSION?: string;
 
   // Bindings
   CW_TICKET_CACHE: KVNamespace;
+  CW_AUDIT?: AnalyticsEngineDataset;
 }
 
 export interface TicketInfo {
@@ -69,5 +72,17 @@ export interface LookupResult {
   number: string;
   info: TicketInfo | null;
   cached: boolean;
+  stale?: boolean;
   error?: string;
+}
+
+export interface CachedTicket {
+  info: TicketInfo;
+  fetchedAt: number; // epoch ms when fetched
+}
+
+export interface SearchResult {
+  query: string;
+  tickets: TicketInfo[];
+  totalMatches: number;
 }

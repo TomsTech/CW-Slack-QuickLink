@@ -13,12 +13,26 @@ CW_API_URL = "https://na.myconnectwise.net/v4_6_release/apis/3.0"
 CW_COMPANY_ID = ""  # Set to your CW company identifier at deploy time
 CW_CLIENT_ID = ""  # CW integration client GUID (required for Cloud/SaaS CW instances)
 ALLOWED_TEAM_IDS = ""  # Comma-separated Slack team IDs, empty = allow all
-VERSION = "1.0.0"
+SLACK_IP_ALLOWLIST = ""  # Comma-separated CIDRs, empty = rely on signature verification only
+WARM_CACHE_COUNT = "20"  # How many recent tickets to pre-fetch on each cron tick
+VERSION = "1.1.0"
 
 # KV binding — ID filled in after `wrangler kv namespace create CW_TICKET_CACHE`
 [[kv_namespaces]]
 binding = "CW_TICKET_CACHE"
 id = "__REPLACE_ME__"
+
+# Analytics Engine dataset for audit logs (optional).
+# Uncomment after enabling Analytics Engine at
+# https://dash.cloudflare.com/<account>/workers/analytics-engine
+# The worker gracefully falls back to structured console logs if AE is disabled.
+# [[analytics_engine_datasets]]
+# binding = "CW_AUDIT"
+# dataset = "cw_slack_audit"
+
+# Scheduled cache warming — every 5 minutes
+[triggers]
+crons = ["*/5 * * * *"]
 
 # Secrets (set via `wrangler secret put <NAME>`):
 #   SLACK_SIGNING_SECRET

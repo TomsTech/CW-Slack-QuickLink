@@ -2,7 +2,7 @@
  * Slack request verification (HMAC-SHA256 via Web Crypto) and Block Kit builders.
  */
 
-import type { Env, LookupResult, SlackBlock, SlackResponse } from "./types";
+import type { Env, LookupResult, SearchResult, SlackBlock, SlackResponse } from "./types";
 
 const TIMESTAMP_WINDOW_SECONDS = 60 * 5;
 
@@ -208,10 +208,12 @@ export function buildBlockKitResponse(
 
   // Context footer
   const cachedCount = results.filter((r) => r.cached).length;
+  const staleCount = results.filter((r) => r.stale).length;
   const ts = new Date().toISOString().substring(11, 16); // HH:MM UTC
   const contextParts = [`Looked up at ${ts} UTC`];
   if (cachedCount > 0) {
-    contextParts.push(`${cachedCount} from cache`);
+    const staleSuffix = staleCount > 0 ? ` (${staleCount} refreshing)` : "";
+    contextParts.push(`${cachedCount} from cache${staleSuffix}`);
   }
   blocks.push({
     type: "context",
@@ -257,10 +259,79 @@ export function buildHelpResponse(): SlackResponse {
             "`/cw 1234567` — one ticket\n" +
             "`/cw 123 456 789` — multiple tickets (up to 10)\n" +
             "`/cw #123 CW456 cw-789` — any format accepted\n" +
+            "`/cw search network outage` — fuzzy-search ticket summaries\n" +
             "`/cw help` — show this help",
         },
       },
     ],
+  };
+}
+
+/**
+ * Build a search results response (ephemeral to avoid channel noise).
+ */
+export function buildSearchResponse(result: SearchResult): SlackResponse {
+  if (result.tickets.length === 0) {
+    return {
+      response_type: "ephemeral",
+      text: `No tickets found matching "${result.query}".`,
+    };
+  }
+
+  const blocks: SlackBlock[] = [
+    {
+      type: "header",
+      text: {
+        type: "plain_text",
+        text: `${result.tickets.length} result${result.tickets.length === 1 ? "" : "s"} for "${result.query}"`,
+        emoji: true,
+      },
+    },
+  ];
+
+  for (const t of result.tickets) {
+    const emoji = statusEmoji(t.status);
+    const lines: string[] = [
+      `${emoji} <${t.url}|*#${t.id}*> — ${t.summary}`,
+    ];
+    const meta: string[] = [];
+    if (t.status) meta.push(t.status);
+    if (t.company) meta.push(t.company);
+    if (t.priority) meta.push(t.priority);
+    if (meta.length > 0) {
+      lines.push(`_${meta.join(" · ")}_`);
+    }
+
+    blocks.push({
+      type: "section",
+      text: { type: "mrkdwn", text: lines.join("\n") },
+    });
+  }
+
+  blocks.push({
+    type: "context",
+    elements: [
+      {
+        type: "mrkdwn",
+        text: `Only you can see this · Click any ticket to open in ConnectWise`,
+      },
+    ],
+  });
+
+  return {
+    response_type: "ephemeral",
+    blocks,
+    text: result.tickets.map((t) => `#${t.id}: ${t.summary}`).join(" · "),
+  };
+}
+
+/**
+ * Build a rate-limit response.
+ */
+export function buildRateLimitResponse(retryAfterSeconds: number): SlackResponse {
+  return {
+    response_type: "ephemeral",
+    text: `You're running commands too fast. Please wait ${retryAfterSeconds}s and try again.`,
   };
 }
 
